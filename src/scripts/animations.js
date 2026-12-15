@@ -14,6 +14,11 @@ gsap.registerPlugin(ScrollTrigger, SplitText);
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function start() {
+  // The rolling word is a tiny text swap, so it runs even when the phone asks for less motion,
+  // and it starts first so nothing else on the page can stop it.
+  try {
+    initRoll();
+  } catch (e) {}
   if (reduceMotion) return;
 
   // 1. Text: lines slide up from behind a mask
@@ -65,8 +70,6 @@ function start() {
     );
   });
 
-  // 4. The rolling word in the Home headline
-  initRoll();
 
   // Pictures change the page height as they load, so measure again
   window.addEventListener('load', () => ScrollTrigger.refresh());
@@ -76,7 +79,7 @@ function start() {
 // window while the next one slides up into its place.
 //   hold   = how long each word stays still (seconds)
 //   speed  = how long the slide takes (seconds)
-function initRoll({ hold = 1.9, speed = 0.85 } = {}) {
+function initRoll({ hold = 0.55, speed = 0.25 } = {}) {
   const roll = document.querySelector('[data-roll]');
   if (!roll) return;
   const words = gsap.utils.toArray('.word', roll);
@@ -95,7 +98,7 @@ function initRoll({ hold = 1.9, speed = 0.85 } = {}) {
       .to(out, { yPercent: -115, duration: speed, ease: 'power3.inOut' }, 0)
       .fromTo(next, { yPercent: 115 }, { yPercent: 0, duration: speed, ease: 'power3.inOut' }, 0.06);
   };
-  gsap.delayedCall(hold + 0.6, swap);
+  gsap.delayedCall(hold, swap);
 }
 
 // Wait for the font so lines break in the right places
