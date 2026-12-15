@@ -1,0 +1,175 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Create" description="Make, draw, create. A small sketchpad that saves your drawing on this device.">
+  <section class="wrap top">
+    <div class="head">
+      <h1 class="title-xl" data-split>Make.<br />Draw.<br />Create.</h1>
+      <p class="note" id="hint">Double tap to switch to eraser.</p>
+    </div>
+
+    <div class="stage" id="stage" data-mode="pencil" data-reveal>
+      <canvas id="art" aria-label="Drawing canvas. Draw with a mouse, finger or pen. Double tap to switch between pencil and eraser."></canvas>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .top {
+    margin-top: var(--space-xl);
+    padding-bottom: var(--space-2xl);
+  }
+  .stage {
+    position: relative;
+    margin-top: var(--space-m);
+    aspect-ratio: 1.153 / 1;
+    background: #fff;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  #art {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+    cursor: url('/images/create/pencil.png') 16 2, crosshair;
+  }
+  .stage[data-mode='eraser'] #art {
+    cursor: url('/images/create/eraser.png') 15 2, crosshair;
+  }
+  /* the note sits to the side of the title, on the bottom line */
+  .head {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--gap);
+    align-items: last baseline;
+  }
+  .note {
+    margin: 0;
+    font-size: var(--text-s);
+    color: #8d8d8d;
+  }
+  @media (max-width: 700px) {
+    .stage {
+      aspect-ratio: 0.85 / 1;
+    }
+    .head {
+      grid-template-columns: 1fr;
+      gap: var(--space-s);
+    }
+  }
+</style>
+
+<script>
+  const stage = document.getElementById('stage') as HTMLElement;
+  const cv = document.getElementById('art') as HTMLCanvasElement;
+  const ctx = cv.getContext('2d')!;
+  const KEY = 'himani-sketch-v1';
+  let mode: 'pencil' | 'eraser' = 'pencil';
+  let drawing = false;
+  let last: { x: number; y: number } | null = null;
+  let lastTap = { t: 0, x: 0, y: 0 };
+  let moved = false;
+  let saveTimer: number | undefined;
+
+  function size() {
+    const r = cv.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    return { w: Math.round(r.width * dpr), h: Math.round(r.height * dpr), dpr };
+  }
+
+  function load() {
+    let data: string | null = null;
+    try {
+      data = localStorage.getItem(KEY);
+    } catch {}
+    if (!data) return;
+    const img = new Image();
+    img.onload = () => {
+      // keep the drawing sharp and in proportion on any screen size
+      const k = Math.min(cv.width / img.width, cv.height / img.height);
+      const w = img.width * k;
+      const h = img.height * k;
+      ctx.drawImage(img, (cv.width - w) / 2, (cv.height - h) / 2, w, h);
+    };
+    img.src = data;
+  }
+
+  function init() {
+    const { w, h } = size();
+    cv.width = w;
+    cv.height = h;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    load();
+  }
+
+  function save() {
+    window.clearTimeout(saveTimer);
+    saveTimer = window.setTimeout(() => {
+      try {
+        localStorage.setItem(KEY, cv.toDataURL('image/png'));
+      } catch {}
+    }, 250);
+  }
+
+  function pos(e: PointerEvent) {
+    const r = cv.getBoundingClientRect();
+    return { x: ((e.clientX - r.left) / r.width) * cv.width, y: ((e.clientY - r.top) / r.height) * cv.height };
+  }
+
+  function setMode(m: 'pencil' | 'eraser') {
+    mode = m;
+    stage.dataset.mode = m;
+    const note = document.getElementById('hint');
+    if (note) note.textContent = m === 'pencil' ? 'Double tap to switch to eraser.' : 'Double tap to switch to pencil.';
+  }
+
+  cv.addEventListener('pointerdown', (e) => {
+    const p = pos(e);
+    const now = performance.now();
+    const close = Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 30;
+    if (now - lastTap.t < 330 && close) {
+      // double tap: switch pencil <-> eraser
+      setMode(mode === 'pencil' ? 'eraser' : 'pencil');
+      lastTap = { t: 0, x: 0, y: 0 };
+      drawing = false;
+      return;
+    }
+    lastTap = { t: now, x: e.clientX, y: e.clientY };
+    drawing = true;
+    moved = false;
+    last = p;
+    cv.setPointerCapture(e.pointerId);
+  });
+
+  cv.addEventListener('pointermove', (e) => {
+    if (!drawing || !last) return;
+    const p = pos(e);
+    const { dpr } = size();
+    if (!moved && Math.hypot(p.x - last.x, p.y - last.y) < 2 * dpr) return;
+    moved = true;
+    ctx.globalCompositeOperation = mode === 'eraser' ? 'destination-out' : 'source-over';
+    ctx.strokeStyle = '#161616';
+    ctx.lineWidth = (mode === 'eraser' ? 28 : 3.5) * dpr;
+    ctx.beginPath();
+    ctx.moveTo(last.x, last.y);
+    ctx.lineTo(p.x, p.y);
+    ctx.stroke();
+    last = p;
+  });
+
+  function end() {
+    if (drawing && moved) save();
+    drawing = false;
+    last = null;
+  }
+  cv.addEventListener('pointerup', end);
+  cv.addEventListener('pointercancel', end);
+
+  // the white page behind the strokes: erasing shows the page, so keep the canvas transparent
+  init();
+</script>

@@ -1,0 +1,145 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { illustrationGallery, photographyGallery } from '../../data/galleries';
+
+const all = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const branding = all.filter((p) => p.data.category === 'branding');
+const exhibition = all.filter((p) => p.data.category === 'exhibition');
+
+// Group the cards into rows: a 'wide' card takes a row alone,
+// consecutive 'half' cards share a row.
+function toRows(list: typeof all) {
+  const rows: (typeof all)[] = [];
+  for (const p of list) {
+    const last = rows[rows.length - 1];
+    if (p.data.layout === 'half' && last && last[0].data.layout === 'half' && last.length < 2) {
+      last.push(p);
+    } else {
+      rows.push([p]);
+    }
+  }
+  return rows;
+}
+---
+
+<BaseLayout title="Work" description="Branding, strategy, packaging, exhibition design, illustration and photography by Himani Sharma.">
+  <section class="wrap sec first" id="branding">
+    <h1 class="title-xl" data-split>Branding, Strategy<br />&amp; Packaging Design</h1>
+    <div class="rows">
+      {
+        toRows(branding).map((row) => (
+          <div class:list={['row', row.length === 2 ? 'two' : 'one']}>
+            {row.map((p) => (
+              <ProjectCard title={p.data.title} tagline={p.data.tagline} image={p.data.cover} phoneImage={row.length === 2 ? p.data.coverPhone : undefined} href={`/work/${p.id}`} />
+            ))}
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="wrap sec" id="exhibition">
+    <h2 class="title-xl" data-split>Exhibition Design</h2>
+    <div class="rows">
+      {
+        toRows(exhibition).map((row) => (
+          <div class:list={['row', row.length === 2 ? 'two' : 'one']}>
+            {row.map((p) => (
+              <ProjectCard title={p.data.title} tagline={p.data.tagline} image={p.data.cover} phoneImage={row.length === 2 ? p.data.coverPhone : undefined} href={`/work/${p.id}`} />
+            ))}
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="wrap sec" id="illustration">
+    <h2 class="title-xl" data-split>Illustration Gallery</h2>
+    <div class="thirds">
+      {
+        illustrationGallery.map((img) => (
+          <a class="media hover-zoom" href="/work/illustration-gallery" aria-label="Open the illustration gallery" data-reveal>
+            <img src={img.src} alt={img.alt} loading="lazy" decoding="async" />
+          </a>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="wrap sec" id="photography">
+    <h2 class="title-xl" data-split>Photography Gallery</h2>
+    <div class="wide-narrow">
+      {
+        photographyGallery.map((img) => (
+          <a class="media hover-zoom" href="/work/photography-gallery" aria-label="Open the photography gallery" data-reveal>
+            <img src={img.src} alt={img.alt} loading="lazy" decoding="async" />
+          </a>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .first {
+    margin-top: var(--space-xl);
+  }
+  .sec + .sec {
+    margin-top: var(--space-2xl);
+  }
+  .rows {
+    display: grid;
+    gap: var(--space-xl);
+    margin-top: var(--space-l);
+  }
+  .row.two :global(.card) {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 2;
+    row-gap: 0;
+  }
+  .row.two {
+    display: grid;
+    grid-template-rows: auto auto;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--gap);
+  }
+  .thirds {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--gap);
+    margin-top: var(--space-l);
+  }
+  .thirds .media {
+    aspect-ratio: 0.87 / 1;
+  }
+  .wide-narrow {
+    display: grid;
+    grid-template-columns: 2.08fr 1fr;
+    gap: var(--gap);
+    margin-top: var(--space-l);
+  }
+  .wide-narrow .media {
+    min-height: 0;
+  }
+  .wide-narrow .media:first-child {
+    aspect-ratio: 1.82 / 1;
+  }
+  /* Phone: pairs stay side by side, like the phone design */
+  @media (max-width: 700px) {
+    .wide-narrow .media:first-child {
+      aspect-ratio: auto;
+    }
+    .wide-narrow .media {
+      aspect-ratio: 0.87 / 1;
+    }
+    .wide-narrow {
+      grid-template-columns: 1fr 1fr;
+    }
+    .row.two :global(.media) {
+      aspect-ratio: 0.87 / 1;
+    }
+  }
+</style>

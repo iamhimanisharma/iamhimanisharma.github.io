@@ -1,0 +1,222 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { about } from '../data/about';
+---
+
+<BaseLayout title="About" description="Himani Sharma is a multidisciplinary designer and Art Director.">
+  <section class="wrap hero">
+    <h1 class="title-l" data-split>
+      <span class="dark">{about.headlineDark}</span>
+      <span class="light">{about.headlineLight}</span>
+    </h1>
+    <div class="media portrait" data-reveal>
+      <img src={about.portrait} alt={about.portraitAlt} decoding="async" />
+    </div>
+    <div class="intro">
+      <ul class="lead skills" data-reveal>
+        {about.skills.map((s) => <li>{s}</li>)}
+      </ul>
+      <div class="bio" data-reveal>
+        {about.bio.map((p) => <p class="small">{p}</p>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap section" id="process">
+    <h2 class="title-l" data-split>{about.processTitle}</h2>
+    <p class="lead sub" data-reveal>{about.processSubtitle}</p>
+    <div class="process">
+      {
+        about.process.map((card) => (
+          <article class="pcard" data-reveal>
+            <div class="media hover-zoom">
+              <img src={card.image} alt="" loading="lazy" decoding="async" />
+              <p class="over">
+                <span class="step small">{card.step}</span>
+                <span class="word">{card.word}</span>
+              </p>
+            </div>
+            <p class="small">{card.text}</p>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="wrap section">
+    <h2 class="title-l" data-split>{about.pathTitle}</h2>
+    <div class="path-labels">
+      <p class="small">{about.pathLabels.study}</p>
+      <p class="small">{about.pathLabels.work}</p>
+    </div>
+    <ol class="path">
+      {
+        about.path.map((item) => (
+          <li class={`item ${item.col}`} style={`--row:${item.row}`} data-reveal>
+            <p class="years">{item.years}</p>
+            <p class="place">{item.place}</p>
+            <p class="role small">{item.role}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="wrap section">
+    <h2 class="title-l" data-split>{about.beyondTitle}</h2>
+    <div class="beyond">
+      {
+        about.beyond.map((img) => (
+          <div class="media hover-zoom" data-reveal>
+            <img src={img.src} alt={img.alt} loading="lazy" decoding="async" />
+          </div>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero {
+    margin-top: var(--space-xl);
+  }
+  .hero h1 {
+    max-width: 80%;
+  }
+  .dark {
+    display: block;
+  }
+  .light {
+    display: block;
+    color: var(--muted);
+  }
+  .portrait {
+    margin-top: var(--space-m);
+    aspect-ratio: 1.79 / 1;
+  }
+  .intro {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--gap);
+    margin-top: var(--space-m);
+    align-items: start;
+  }
+  .skills {
+    font-weight: 400;
+  }
+  .bio {
+    display: grid;
+    gap: var(--space-xs);
+    max-width: 52ch;
+  }
+  .sub {
+    margin-top: var(--space-s);
+  }
+  .process {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--gap);
+    margin-top: var(--space-l);
+  }
+  .pcard {
+    display: grid;
+    gap: var(--space-xs);
+    align-content: start;
+  }
+  .pcard .media {
+    aspect-ratio: 0.64 / 1;
+    color: #fff;
+  }
+  .pcard .media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0) 45%);
+    pointer-events: none;
+  }
+  .over {
+    position: absolute;
+    z-index: 1;
+    top: var(--space-s);
+    left: var(--space-s);
+    display: grid;
+    gap: 2px;
+  }
+  .over .word {
+    font-size: var(--text-m);
+    font-weight: 700;
+    line-height: 1.1;
+  }
+  .path-labels {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--gap);
+    margin-top: var(--space-xl);
+  }
+  .path {
+    list-style: none;
+    padding: 0;
+    margin: var(--space-m) 0 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: var(--gap);
+    row-gap: var(--space-l);
+  }
+  .item {
+    grid-row: var(--row);
+  }
+  .item.study {
+    grid-column: 1;
+  }
+  .item.work {
+    grid-column: 2;
+  }
+  .years,
+  .place {
+    font-size: var(--title-2);
+    line-height: 1.15;
+  }
+  .years {
+    font-weight: 400;
+  }
+  .place {
+    font-weight: 700;
+    max-width: 14ch;
+    max-width: 16em;
+  }
+  .role {
+    margin-top: 8px;
+  }
+  .beyond {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--gap);
+    margin-top: var(--space-l);
+  }
+  .beyond .media {
+    aspect-ratio: 0.87 / 1;
+  }
+  @media (max-width: 800px) {
+    .intro {
+      grid-template-columns: 1fr;
+    }
+    .path-labels {
+      display: none;
+    }
+    .path {
+      grid-template-columns: 1fr;
+      row-gap: var(--space-m);
+    }
+    .item.study,
+    .item.work {
+      grid-column: 1;
+      grid-row: auto;
+    }
+    .process {
+      grid-template-columns: 1fr 1fr;
+    }
+    .beyond {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

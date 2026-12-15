@@ -1,0 +1,258 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { home } from '../data/home';
+
+const all = await getCollection('projects');
+const bySlug = (id: string) => all.find((p) => p.id === id)!;
+
+const adds = bySlug('pidilite-ad-design-show');
+const roast = bySlug('roast');
+const misfit = bySlug('misfit');
+const art = bySlug('art-collection-nu');
+const ace = bySlug('pidilite-ace-tech');
+
+const link = (p: (typeof all)[number]) => `/work/${p.id}`;
+const allWords = home.words.join(', ');
+---
+
+<BaseLayout>
+  <section class="wrap intro">
+    <h1 class="title-xl headline" aria-label={`${home.headline} ${allWords}`} data-reveal>
+      <span class="static" aria-hidden="true">{home.headline}</span>
+      <span class="roll" data-roll aria-hidden="true">
+        {home.words.map((w) => <span class="word">{w}</span>)}
+      </span>
+    </h1>
+  </section>
+
+  <section class="wrap tiles" aria-label="What I do">
+    {
+      home.tiles.map((tile) => (
+        <a class="tile media hover-zoom" href={tile.href} data-reveal>
+          <img src={tile.image} alt="" loading="lazy" decoding="async" />
+          <span class="label">{tile.label}</span>
+        </a>
+      ))
+    }
+  </section>
+
+  <section class="wrap section featured">
+    <h2 class="title-xl" data-split>{home.featuredTitle}</h2>
+
+    <div class="stack">
+      <ProjectCard
+        title={adds.data.title}
+        tagline={adds.data.tagline}
+        image={adds.data.homeCover ?? adds.data.cover!}
+        href={link(adds)}
+      />
+
+      <div class="pair">
+        <ProjectCard title={roast.data.title} tagline={roast.data.tagline} image={roast.data.cover!} phoneImage={roast.data.coverPhone} href={link(roast)} />
+        <ProjectCard
+          title={misfit.data.title}
+          tagline={misfit.data.tagline}
+          image={misfit.data.cover!}
+          phoneImage={misfit.data.coverPhone}
+          href={link(misfit)}
+        />
+      </div>
+
+      <ProjectCard title={art.data.title} tagline={art.data.tagline} image={art.data.cover!} href={link(art)} />
+
+      <div class="split">
+        <a class="photo" href="/work/photography-gallery" data-reveal>
+          <h3 class="eyebrow">Photography Gallery</h3>
+          <div class="media hover-zoom" data-parallax>
+            <img src={home.photographyTeaser} alt="Photography gallery" loading="lazy" decoding="async" />
+          </div>
+        </a>
+        <ProjectCard title={ace.data.title} tagline={ace.data.tagline} image={ace.data.cover!} phoneImage={ace.data.coverPhone} href={link(ace)} />
+      </div>
+
+      <a class="illus" href="/work/illustration-gallery" data-reveal>
+        <h3 class="eyebrow">Illustration Gallery</h3>
+        <div class="media hover-zoom" data-parallax>
+          <img src={home.illustrationFeature} alt="Illustration gallery" loading="lazy" decoding="async" />
+        </div>
+      </a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .intro {
+    margin-top: var(--space-xl);
+  }
+  /* Big screens: the same breathing room as the design (190 above the headline, 310 below, at 1440) */
+  @media (min-width: 900px) {
+    .intro {
+      margin-top: 13.2vw;
+    }
+  }
+
+  /* ---------- Rolling headline ----------
+     "Designing" stays. The word after it sits in a window and rolls up. All the
+     words share one grid cell, so the window is as wide as the longest word and
+     nothing around it jumps. The padding gives letters like g, y and p room. */
+  .headline {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.28em;
+  }
+  .roll {
+    display: inline-grid;
+    overflow: hidden;
+    padding-block: 0.14em;
+    margin-block: -0.14em;
+  }
+  .word {
+    grid-area: 1 / 1;
+    white-space: nowrap;
+  }
+  /* Before the animation starts (and for people who prefer less motion) only the first word shows */
+  .word + .word {
+    visibility: hidden;
+  }
+
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--gap);
+    margin-top: var(--space-xl);
+  }
+  @media (min-width: 900px) {
+    .tiles {
+      margin-top: 21.5vw;
+    }
+  }
+  .tile {
+    aspect-ratio: 0.64 / 1;
+    color: #fff;
+  }
+  .tile::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0) 55%);
+    pointer-events: none;
+  }
+  .label {
+    position: absolute;
+    z-index: 1;
+    top: var(--space-s);
+    left: var(--space-s);
+    font-size: var(--title-2);
+    line-height: 1.15;
+    white-space: pre-line;
+  }
+
+  .stack {
+    display: grid;
+    gap: var(--space-xl);
+    margin-top: var(--space-l);
+  }
+  .pair,
+  .split {
+    display: grid;
+    gap: var(--gap);
+  }
+  .pair {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto;
+  }
+  .pair > :global(.card) {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 2;
+    row-gap: 0;
+  }
+  .split {
+    grid-template-columns: 1fr 2.08fr;
+    grid-template-rows: auto auto;
+  }
+  .split > :global(.photo),
+  .split > :global(.card) {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 2;
+    row-gap: 0;
+  }
+  .split .eyebrow {
+    align-self: end;
+  }
+  .eyebrow {
+    font-size: var(--title-2);
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+    margin-bottom: var(--space-m);
+    line-height: 1.15;
+  }
+  .photo .media {
+    aspect-ratio: 0.87 / 1;
+  }
+  .illus .media {
+    aspect-ratio: 1.79 / 1;
+  }
+
+  /* ---------- Phone (follows the phone design) ----------
+     The four tiles become wide bars, one under the other. Pairs stay side by
+     side, with upright pictures. */
+  @media (max-width: 700px) {
+    .tiles {
+      grid-template-columns: 1fr;
+    }
+    .tile {
+      aspect-ratio: 3.1 / 1;
+    }
+    .tile::after {
+      background: linear-gradient(to right, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0) 75%);
+    }
+    .label {
+      top: 50%;
+      transform: translateY(-50%);
+    }
+    .split {
+      grid-template-columns: 1fr 1fr;
+    }
+    .split .eyebrow,
+    .split :global(.head) {
+      align-self: start;
+    }
+    .pair :global(.tagline),
+    .split :global(.tagline) {
+      justify-self: start;
+      text-align: left;
+    }
+    .split .photo .media {
+      aspect-ratio: 0.87 / 1;
+    }
+    .intro {
+      margin-top: 68px;
+    }
+    .headline {
+      line-height: 1.19;
+    }
+    .tile img {
+      object-position: 50% 30%;
+    }
+    .tiles {
+      margin-top: 96px;
+      gap: 15px;
+    }
+    .featured {
+      margin-top: 80px;
+    }
+    .stack {
+      gap: 40px;
+      margin-top: 40px;
+    }
+    .eyebrow {
+      text-transform: none;
+      margin-bottom: 12px;
+    }
+  }
+</style>

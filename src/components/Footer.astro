@@ -1,0 +1,78 @@
+---
+import { site } from '../data/site';
+---
+
+<footer class="footer">
+  <div class="wrap inner">
+    <div class="left">
+      <p class="small name">{site.name}</p>
+      <p class="line">
+        {site.footerLine[0]}<br />{site.footerLine[1]}
+      </p>
+    </div>
+    <ul class="col">
+      <li><a href={`mailto:${site.email}`}>Email</a></li>
+      <li><a href={site.linkedin} target="_blank" rel="noopener">LinkedIn</a></li>
+      <li><a href={site.instagram} target="_blank" rel="noopener">Instagram</a></li>
+      <li><a href={site.behance} target="_blank" rel="noopener">Behance</a></li>
+    </ul>
+    <ul class="col">
+      <li><a href="/work">Work</a></li>
+      <li><a href="/about">About</a></li>
+      <li><a href="/about#process">Process</a></li>
+      <li><a href="/create">Create</a></li>
+    </ul>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    background: var(--dark);
+    color: #f1f0ec;
+    margin-top: var(--space-2xl);
+    padding-block: var(--space-l);
+  }
+  /* The two link columns sit at the same distance from the right on every page */
+  .inner {
+    display: grid;
+    grid-template-columns: 1fr 16% 16%;
+    column-gap: var(--gap);
+    align-items: start;
+  }
+  .name {
+    margin-bottom: var(--space-m);
+    opacity: 0.85;
+  }
+  .line {
+    font-size: var(--title-m);
+    line-height: 1.2;
+    font-weight: 400;
+  }
+  .col {
+    display: grid;
+    gap: var(--space-xs);
+    font-size: var(--text-s);
+  }
+  a {
+    opacity: 0.85;
+    transition: opacity 0.2s;
+  }
+  a:hover {
+    opacity: 1;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  /* Phone: name and line on top, the two link columns below, side by side */
+  @media (max-width: 760px) {
+    .inner {
+      grid-template-columns: 1fr 1fr;
+      row-gap: var(--space-l);
+    }
+    .left {
+      grid-column: 1 / -1;
+    }
+    .col {
+      gap: var(--space-s);
+    }
+  }
+</style>

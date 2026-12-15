@@ -1,0 +1,236 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+
+export async function getStaticPaths() {
+  const all = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+  const projects = all.filter((p) => p.data.category !== 'gallery' || p.data.cover);
+  return all.map((project) => {
+    let more = projects.filter((p) => p.id !== project.id).slice(0, 2);
+    if (project.data.more) {
+      more = project.data.more
+        .map((id) => projects.find((p) => p.id === id))
+        .filter((p): p is (typeof projects)[number] => Boolean(p));
+    }
+    return {
+      params: { slug: project.id },
+      props: { project, more: project.data.category === 'gallery' && !project.data.more ? [] : more },
+    };
+  });
+}
+
+const { project, more } = Astro.props;
+const { Content } = await render(project);
+const { title, heading, subtitle, hero, services, gallery } = project.data;
+const headingLines = (heading ?? title).split('\n');
+const hasInfo = services.length > 0;
+
+const SPAN = { wide: 6, twothirds: 4, half: 3, third: 2 } as const;
+---
+
+<BaseLayout title={title} description={project.data.tagline}>
+  <section class="wrap top">
+    <h1 class="title-xl" data-split>
+      {headingLines.map((line, i) => (i === 0 ? line : [<br />, line]))}
+    </h1>
+    {subtitle && <p class="lead subtitle" data-reveal>{subtitle}</p>}
+
+    {
+      hero && (
+        <div class="media hero" data-reveal>
+          <img src={hero} alt={title} decoding="async" />
+        </div>
+      )
+    }
+
+    {
+      hasInfo && (
+        <div class="info">
+          <ul class="services small" data-reveal>
+            {services.map((s) => (
+              <li>{s}</li>
+            ))}
+          </ul>
+          <div class="text small" data-reveal>
+            <Content />
+          </div>
+        </div>
+      )
+    }
+  </section>
+
+  {
+    gallery.length > 0 && (
+      <section class:list={['wrap', 'gallery-wrap', { 'after-info': hasInfo || hero }]} aria-label="Project images">
+        <div class="gallery">
+          {gallery.map((item) => {
+            if ('heading' in item) {
+              return <h2 class="g-heading title-m" data-reveal>{item.heading}</h2>;
+            }
+            if ('text' in item) {
+              return <p class="g-text small" data-reveal>{item.text}</p>;
+            }
+            const span = SPAN[item.size];
+            const column = item.newRow ? `1 / span ${span}` : `span ${span}`;
+            // Width and height of the picture's slot (in % of the grid width). The phone shows
+            // every picture full width with the same shape as its slot.
+            const W = { wide: 100, twothirds: 66, half: 49, third: 32 }[item.size];
+            const H = item.height ?? { wide: 55.6, twothirds: 36.8, half: 27.6, third: 36.8 }[item.size];
+            const style = `grid-column:${column};height:${H}cqw;--ar:${W} / ${H};`;
+            return (
+              <figure class={`g ${item.size}`} style={style} data-reveal>
+                <div class="media hover-zoom">
+                  <img src={item.src} alt={item.alt || title} loading="lazy" decoding="async" />
+                </div>
+              </figure>
+            );
+          })}
+        </div>
+      </section>
+    )
+  }
+
+  {
+    more.length > 0 && (
+      <section class="wrap more-wrap">
+        <h2 class="title-l" data-split>More Projects</h2>
+        <div class="more">
+          {more.map((p) => (
+            <ProjectCard title={p.data.title} image={p.data.cover!} href={`/work/${p.id}`} compact />
+          ))}
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .top {
+    margin-top: var(--space-xl);
+  }
+  .subtitle {
+    margin-top: var(--space-s);
+  }
+  .hero {
+    margin-top: var(--space-l);
+    aspect-ratio: 1.79 / 1;
+  }
+  .info {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--gap);
+    margin-top: var(--space-s);
+    align-items: first baseline;
+  }
+  .services {
+    display: grid;
+    gap: 2px;
+  }
+  .text :global(p) {
+    max-width: 56ch;
+  }
+  .text :global(p + p) {
+    margin-top: var(--space-xs);
+  }
+
+  /* ---------- Picture grid ----------
+     6 columns with a gap of 2% of the width, exactly like the design.
+     wide = 6 columns, twothirds = 4, half = 3, third = 2.
+     Row heights follow the same proportions everywhere. */
+  .gallery-wrap {
+    margin-top: var(--space-l);
+  }
+  .gallery-wrap.after-info {
+    margin-top: var(--space-m);
+  }
+  .gallery {
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 2cqw;
+  }
+  .g {
+    margin: 0;
+    min-width: 0;
+  }
+  .g .media {
+    height: 100%;
+  }
+
+  .g-heading {
+    grid-column: 1 / -1;
+    margin-top: var(--space-xl);
+    margin-bottom: calc(var(--space-s) - 2cqw);
+  }
+  .g-text {
+    grid-column: 1 / -1;
+    max-width: max(34cqw, 26ch);
+    white-space: pre-line;
+  }
+  .more-wrap {
+    margin-top: var(--space-2xl);
+  }
+  /* ---------- Phone (follows the phone design) ----------
+     One column. Every picture is full width and keeps the shape it has on the big screen. */
+  @media (max-width: 700px) {
+    .top {
+      margin-top: 66px;
+    }
+    .subtitle {
+      margin-top: 12px;
+    }
+    .hero {
+      margin-top: 20px;
+    }
+    .info {
+      grid-template-columns: 1fr;
+      gap: 20px;
+      margin-top: 28px;
+    }
+    .gallery {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+    .g {
+      grid-column: 1 / -1 !important;
+      height: auto !important;
+    }
+    .g .media {
+      height: auto;
+      aspect-ratio: var(--ar);
+    }
+    .g-heading {
+      margin-top: 40px;
+      margin-bottom: 0;
+    }
+    .g-text {
+      max-width: none;
+      margin-block: 8px;
+    }
+    .gallery-wrap,
+    .gallery-wrap.after-info {
+      margin-top: 40px;
+    }
+    .more-wrap {
+      margin-top: 80px;
+    }
+    .more-wrap .more {
+      margin-top: 28px;
+    }
+  }
+  .more :global(.card) {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 2;
+    row-gap: 0;
+  }
+  .more {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto;
+    gap: var(--gap);
+    margin-top: var(--space-l);
+  }
+</style>
+
