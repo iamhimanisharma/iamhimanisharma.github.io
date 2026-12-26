@@ -25,7 +25,10 @@ const pageTitle = title ? `${title} | ${site.name}` : `${site.name} | Branding, 
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <meta name="theme-color" content="#f4f3ef" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <script is:inline>
       // Only hide things for the animation if the visitor has not asked for less motion
       if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
